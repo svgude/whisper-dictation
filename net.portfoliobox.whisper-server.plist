@@ -18,6 +18,8 @@
     <string>--vad</string>
     <string>-vm</string>
     <string>__PROJECT_DIR__/models/ggml-silero-v6.2.0.bin</string>
+    <string>-vt</string>
+    <string>0.30</string>
     <string>-vp</string>
     <string>200</string>
   </array>

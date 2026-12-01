@@ -3,3 +3,5 @@ models/
 *.wav
 *.log
 local.lua
+.venv/
+__pycache__/
