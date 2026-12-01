@@ -41,6 +41,7 @@ if _G.whisperDictationObjs then
   if _G.whisperDictationObjs.flagsTap then _G.whisperDictationObjs.flagsTap:stop() end
   if _G.whisperDictationObjs.keyTap then _G.whisperDictationObjs.keyTap:stop() end
   if _G.whisperDictationObjs.escHotkey then _G.whisperDictationObjs.escHotkey:disable() end
+  if _G.whisperDictationObjs.pasteLastHotkey then _G.whisperDictationObjs.pasteLastHotkey:delete() end
   if _G.whisperDictationObjs.watchdog then _G.whisperDictationObjs.watchdog:stop() end
 end
 
@@ -146,6 +147,15 @@ local function saveLastText(text)
   end
 end
 
+local function readLastText()
+  local f = io.open(LAST_TEXT_FILE, "r")
+  if not f then return nil end
+  local text = f:read("*a")
+  f:close()
+  if text and text ~= "" then return text end
+  return nil
+end
+
 local function typeText(text)
   if not text or text == "" then return end
   saveLastText(text)
@@ -162,7 +172,7 @@ local function typeText(text)
       isPasting = false
       resetModifierState()
     end)
-    keepTimer(0.6, function()
+    keepTimer(0.8, function()
       if prev and hs.pasteboard.getContents() == text then
         hs.pasteboard.setContents(prev)
       end
@@ -327,6 +337,18 @@ end
 _G.whisperDictationObjs.escHotkey = hs.hotkey.new({}, "escape", function()
   stopRecording(false)
   hs.alert.show("❌ Cancelled")
+end)
+
+-- Ctrl+V: re-paste the last dictated text (preserves Cmd+C clipboard)
+_G.whisperDictationObjs.pasteLastHotkey = hs.hotkey.bind({"ctrl"}, "v", function()
+  resetModifierState()
+  local text = readLastText()
+  if text then
+    logLine(string.format("repaste chars=%d", #text))
+    typeText(text)
+  else
+    hs.alert.show("(no previous dictation)")
+  end
 end)
 
 local function handleDoubleTap(lang)

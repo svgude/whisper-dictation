@@ -45,7 +45,7 @@ clean() {
 
 # 1. Swedish primary: Klang Pianissimo MLX server (fast, accurate, no VAD drops)
 if [ "$DICT_LANG" = "sv" ]; then
-  if TEXT=$(curl -sf --max-time 60 "$PIANISSIMO_URL" \
+  if TEXT=$(curl -sf --max-time 180 "$PIANISSIMO_URL" \
       --data-urlencode "path=$AUDIO"); then
     printf '%s' "$TEXT" | clean
     exit 0
@@ -54,7 +54,7 @@ if [ "$DICT_LANG" = "sv" ]; then
 fi
 
 # 2. Whisper server (primary for English; fallback for Swedish)
-if TEXT=$(curl -sf --max-time 60 "$WHISPER_URL" \
+if TEXT=$(curl -sf --max-time 180 "$WHISPER_URL" \
     -F file=@"$AUDIO" \
     -F language="$DICT_LANG" \
     -F response_format=text \
